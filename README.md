@@ -4,7 +4,7 @@ LoomKit renders interactive panels inside streaming assistant replies. The model
 
 ## React integration
 
-This private ESM package exports TypeScript source for bundlers. It uses React 19 and Marked 18 as peers. Use a single copy of React when linking the package locally.
+This ESM package exports TypeScript source for bundlers. It uses React 19 and Marked 18 as peers. Use a single copy of React when linking the package locally.
 
 ~~~tsx
 import { LoomKit } from "loomkit";
