@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { LoomKit, PanelView, say, type Panel } from "../src/index.js";
+import { columnsFor, ems } from "../src/Fit.js";
 
 test("model strings remain text and inactive panels are not mounted", () => {
   const out = renderToStaticMarkup(<PanelView panel={{ title: "<script>", blocks: [
@@ -49,4 +50,24 @@ test("inputs feed the arithmetic, and a question needs a host to take it", () =>
 test("numbers read as people write them", () => {
   expect([say(1234.5, "¥"), say(-3, "$"), say(12.345, "kg"), say(0.12345), say(5, "元"), say(NaN, "%"), say(-0.00001)])
     .toEqual(["¥1,235", "−$3", "12.35\u00a0kg", "0.1235", "5元", "–", "0"]);
+});
+
+test("a row takes the columns that fit without leaving the last one empty", () => {
+  expect(columnsFor(8, 1)).toBe(1);
+  expect(columnsFor(8, 2)).toBe(2);
+  expect(columnsFor(8, 5)).toBe(4);
+  expect(columnsFor(5, 4)).toBe(3);
+  expect(columnsFor(3, 2)).toBe(2);
+  expect(columnsFor(2, 6)).toBe(2);
+  expect(ems("月房租")).toBeGreaterThan(ems("abc"));
+});
+
+test("inputs in a row are laid out together, and apart from what follows", () => {
+  const range = (id: string) => ({ type: "range" as const, id, label: id, max: 9 });
+  const panel: Panel = { title: "T", blocks: [range("a"), range("b"), { type: "text", text: "between" }, range("c"),
+    { type: "ask", label: "One", text: "1" }, { type: "ask", label: "Two", text: "2" }] };
+  const out = renderToStaticMarkup(<PanelView panel={panel} onAsk={() => {}} />);
+  expect(out.match(/loom-fields/g)).toHaveLength(2);
+  expect(out.match(/loom-asks/g)).toHaveLength(1);
+  expect(renderToStaticMarkup(<PanelView panel={panel} />)).not.toContain("loom-asks");
 });

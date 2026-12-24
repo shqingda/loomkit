@@ -1,6 +1,6 @@
 {
   "name": "loomkit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Stream validated interactive panels alongside Markdown in React conversations.",
   "private": true,
   "type": "module",

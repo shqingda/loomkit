@@ -48,6 +48,8 @@ The prices exclude tax.
 | Inputs | `range`, `number`, `choice`, `toggle`, each with a unique `id` |
 | Layout and actions | `columns`, `tabs` (neither nests), `ask` |
 
+Inputs, metrics and asks that come in a row take as many columns as the panel has room for, by its width and their text.
+
 A value in `metrics`, `bars` or `line` is a number or an expression over input ids: `+ - * / %`, comparisons, `min max round floor ceil abs sqrt pow if`. Expressions are parsed, never evaluated as code, and limited to 200 characters. A panel that names an unknown id is invalid. A value without a result, such as a division by zero, is shown as a dash.
 
 A `range` without an `id` multiplies the bars after it, as in version 0.1. The legacy `versta-ui` fence is accepted for existing conversations.

@@ -66,6 +66,9 @@
 .loom-bars i { position: absolute; bottom: 0; height: 8px; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--_accent); transition: width .18s ease-out, left .18s ease-out; }
 .loom-bars i[data-below] { border-radius: 4px 0 0 4px; background: var(--loom-2); }
 
+/* Fit.tsx sets the columns, by the room and by what is in them. */
+.loom-fields { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 14px 24px; }
+.loom-asks { display: flex; flex-wrap: wrap; gap: 8px; }
 .loom-field { display: grid; gap: 6px; }
 .loom-field > span { display: flex; justify-content: space-between; gap: 12px; }
 .loom-field b { font-weight: 600; }

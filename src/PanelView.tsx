@@ -1,5 +1,6 @@
 import { useId, useState, type ComponentType, type ComponentProps, type ReactNode } from "react";
 import { value, type Block, type Num, type Panel, type Vars } from "./core.js";
+import { ems, Fit } from "./Fit.js";
 import { Line } from "./Line.js";
 
 export interface Selection {
@@ -42,6 +43,21 @@ function inputs(blocks: Block[], into: Vars = {}): Vars {
   return into;
 }
 
+/** alike is what a block may share a row with. */
+function alike(b: Block) {
+  return b.type === "range" || b.type === "number" || b.type === "toggle" ? "inputs" : b.type === "ask" ? "asks" : undefined;
+}
+
+/** inputWidth is what an input's label and widest value need, in ems and pixels. */
+function inputWidth(b: Block): [number, number] {
+  switch (b.type) {
+    case "range": return [ems(b.label) + (b.id === undefined ? 3 : Math.max(ems(say(b.min ?? 0, b.unit)), ems(say(b.max, b.unit)))), 12];
+    case "number": return [ems(b.label) + ems(b.unit ?? ""), 96 + 18];
+    case "toggle": return [ems(b.label), 36 + 12];
+    default: return [0, 0];
+  }
+}
+
 /** NumberField lets a number be typed in full, and keeps it when it is one. */
 function NumberField({ block, value, label, onChange }: {
   block: Extract<Block, { type: "number" }>; value: number; label: string; onChange: (n: number) => void;
@@ -62,13 +78,14 @@ export function PanelView({ panel, onAction, onAsk, actionLabel = "Use selection
   // a panel only grows at its end, so both stay while it streams.
   const [state, setState] = useState<Record<string, number>>({});
   const scope = useId();
-  const vars: Vars = { ...inputs(panel.blocks) };
+  const initial = inputs(panel.blocks);
+  const vars: Vars = { ...initial };
   for (const id of Object.keys(vars)) if (Object.hasOwn(state, "#" + id)) vars[id] = state["#" + id];
   const choices: string[] = [];
   const choose = (key: string, n: number) => setState(prev => ({ ...prev, [key]: n }));
 
   function render(blocks: Block[], path = "", factor = 1): ReactNode {
-    return blocks.map((b, i) => {
+    const drawn = blocks.map((b, i) => {
       const key = path + i;
       switch (b.type) {
         case "text": return <p key={key}>{b.text}</p>;
@@ -86,9 +103,11 @@ export function PanelView({ panel, onAction, onAsk, actionLabel = "Use selection
           <thead><tr>{b.rows[0].map((cell, k) => <th key={k}>{cell}</th>)}</tr></thead>
           <tbody>{b.rows.slice(1).map((row, j) => <tr key={j}>{row.map((cell, k) => <td key={k}>{cell}</td>)}</tr>)}</tbody>
         </table></div>;
-        case "metrics": return <dl key={key} className="loom-metrics">{b.items.map((item, j) => <div key={j}>
+        case "metrics": return <Fit as="dl" key={key} className="loom-metrics" count={b.items.length} gap={8} least={110} px={24}
+          // By the values it began with: what is dragged must not move the rest.
+          em={Math.max(...b.items.map(item => Math.max(ems(item.label) * 0.88, ems(say(value(item.value, initial), item.unit)) * 1.5)))}>{b.items.map((item, j) => <div key={j}>
           <dt>{item.label}</dt><dd>{say(value(item.value, vars), item.unit)}</dd>{item.note && <dd className="loom-note">{item.note}</dd>}
-        </div>)}</dl>;
+        </div>)}</Fit>;
         case "range": {
           const own = b.id !== undefined;
           const at = own ? "#" + b.id : key;
@@ -139,6 +158,21 @@ export function PanelView({ panel, onAction, onAsk, actionLabel = "Use selection
         }
         case "line": return <Line key={key} block={b} vars={vars} say={say} />;
       }
+    });
+    // What comes in a row and is alike shares the room there is, so that the
+    // inputs and what they change are in sight together.
+    return drawn.flatMap((node, i) => {
+      const kind = alike(blocks[i]);
+      if (!kind) return [node];
+      if (i > 0 && alike(blocks[i - 1]) === kind) return [];
+      let end = i + 1;
+      while (end < blocks.length && alike(blocks[end]) === kind) end++;
+      const key = path + i + kind;
+      const all = drawn.slice(i, end);
+      if (kind === "asks") return onAsk ? [<div key={key} className="loom-asks">{all}</div>] : [];
+      const widths = blocks.slice(i, end).map(inputWidth);
+      return [<Fit key={key} className="loom-fields" count={all.length} gap={24} least={190}
+        em={Math.max(...widths.map(w => w[0]))} px={Math.max(...widths.map(w => w[1]))}>{all}</Fit>];
     });
   }
   const content = render(panel.blocks);
