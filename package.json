@@ -1,12 +1,13 @@
 {
   "name": "loomkit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Stream validated interactive panels alongside Markdown in React conversations.",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./core": "./src/core.ts",
+    "./styles.css": "./styles.css",
     "./prompt.txt": "./prompt.txt"
   },
   "scripts": {

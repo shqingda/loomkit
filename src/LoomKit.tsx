@@ -21,6 +21,7 @@ export function LoomKit({ content, streaming = false, pending = <span role="stat
       return segment && <Markdown key={i} text={segment} streaming={streaming && i === segments.length - 1} />;
     }
     if (segment === null) return <div key={i}>{pending}</div>;
-    return <PanelView key={i + JSON.stringify(segment)} panel={segment} {...options} />;
+    // By its place alone: what was chosen in it stays while it is written on.
+    return <PanelView key={i} panel={segment} {...options} />;
   })}</>;
 }
